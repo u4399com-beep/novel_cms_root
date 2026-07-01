@@ -1,0 +1,90 @@
+{
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false,
+    "editor.rulers": [120],
+    "editor.trimAutoWhitespace": true,
+    "editor.trimTrailingWhitespace": true,
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/*.pyc": true,
+        "**/.pytest_cache": true,
+        "data/": true
+    },
+    "search.exclude": {
+        "**/data": true,
+        "**/node_modules": true
+    },
+
+    // Go settings
+    "go.useLanguageServer": true,
+    "go.lintTool": "golangci-lint",
+    "go.lintOnSave": "workspace",
+    "go.formatTool": "goimports",
+    "go.formatFlags": [],
+    "go.testFlags": ["-v", "-race", "-count=1"],
+    "go.testTimeout": "120s",
+    "go.coverOnSave": false,
+    "go.coverageDecorator": {
+        "type": "gutter"
+    },
+    "go.toolsManagement.autoUpdate": true,
+
+    // Python settings
+    "python.analysis.typeCheckingMode": "basic",
+    "python.analysis.autoImportCompletions": true,
+    "python.analysis.diagnosticMode": "workspace",
+    "python.formatting.provider": "none",
+    "python.linting.enabled": true,
+    "python.linting.flake8Enabled": true,
+    "python.linting.flake8Args": [
+        "--max-line-length=120",
+        "--ignore=E203,W503"
+    ],
+    "python.linting.pylintEnabled": false,
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": [
+        "service/python_spider_ai",
+        "-v",
+        "--tb=short"
+    ],
+    "python.testing.unittestEnabled": false,
+
+    // YAML settings
+    "yaml.format.enable": true,
+    "yaml.format.printWidth": 120,
+    "yaml.schemas": {
+        "config/global.yaml": "config/*.yaml"
+    },
+
+    // Shell script settings
+    "shellcheck.enable": true,
+    "shellcheck.run": "onType",
+
+    // Makefile settings
+    "[makefile]": {
+        "editor.insertSpaces": false,
+        "editor.detectIndentation": true
+    },
+
+    // File associations
+    "files.associations": {
+        "*.yaml": "yaml",
+        "*.yml": "yaml",
+        "Makefile": "makefile",
+        "makefile": "makefile"
+    },
+
+    // Terminal settings
+    "terminal.integrated.env.osx": {
+        "NOVEL_CONFIG_DIR": "${workspaceFolder}/config",
+        "PYTHONPATH": "${workspaceFolder}/service/python_spider_ai:${env:PYTHONPATH}"
+    },
+    "terminal.integrated.env.linux": {
+        "NOVEL_CONFIG_DIR": "${workspaceFolder}/config",
+        "PYTHONPATH": "${workspaceFolder}/service/python_spider_ai:${env:PYTHONPATH}"
+    }
+}

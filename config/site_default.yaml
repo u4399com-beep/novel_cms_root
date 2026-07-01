@@ -1,0 +1,23 @@
+site_name: "新站点"
+site_domain: "example.com"
+template_pc: "default"
+template_mobile: "default"
+default_storage: "db"
+lang_default: "zh"
+ad_config:
+  header: ""
+  sidebar: ""
+  content_top: ""
+  content_bottom: ""
+  footer: ""
+seo_config:
+  title: ""
+  description: ""
+  keywords: ""
+  baidu_site_verification: ""
+  google_site_verification: ""
+features:
+  mip_enabled: false
+  comment_enabled: true
+  registration_enabled: true
+  vip_enabled: false

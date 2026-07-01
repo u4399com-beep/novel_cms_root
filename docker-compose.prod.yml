@@ -1,0 +1,143 @@
+# =========================================================================
+# Novel CMS — Production One-Click Deployment
+# Usage: docker compose -f docker-compose.prod.yml up -d
+# =========================================================================
+version: "3.8"
+
+x-default-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-healthcheck-defaults: &healthcheck-defaults
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 15s
+
+services:
+  # ── PostgreSQL 16 ─────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: novel-postgres
+    ports:
+      - "${PG_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: ${PG_DATABASE:-novel_cms}
+      POSTGRES_USER: ${PG_USER:-novel_admin}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?PG_PASSWORD required}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./db_sql/init_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db_sql/rls_policy.sql:/docker-entrypoint-initdb.d/02_rls.sql:ro
+      - ./db_sql/partition_sql/create_book_partitions.sql:/docker-entrypoint-initdb.d/03_partitions.sql:ro
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-novel_admin} -d ${PG_DATABASE:-novel_cms}"]
+    restart: unless-stopped
+    logging: *default-logging
+    deploy:
+      resources:
+        limits: { memory: 1G, cpus: "2.0" }
+        reservations: { memory: 256M, cpus: "0.5" }
+
+  # ── Redis 7 ───────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: novel-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --requirepass ${REDIS_PASSWORD:-}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-}", "ping"]
+    restart: unless-stopped
+    logging: *default-logging
+    deploy:
+      resources:
+        limits: { memory: 512M, cpus: "1.0" }
+        reservations: { memory: 128M, cpus: "0.25" }
+
+  # ── LibreTranslate (Local AI Translation) ─────────────────────
+  libretranslate:
+    image: libretranslate/libretranslate:v1.6.0
+    container_name: novel-libretranslate
+    ports:
+      - "${LT_PORT:-5000}:5000"
+    environment:
+      LT_LOAD_ONLY: "${LT_LANGUAGES:-zh,en,ja,ko}"
+      LT_UPDATE_MODELS: "true"
+      LT_REQUEST_LIMIT: 200
+      LT_CHAR_LIMIT: 5000
+      LT_WORKERS: ${LT_WORKERS:-2}
+      LT_THREADS: 4
+    volumes:
+      - lt_models:/home/libretranslate/.local/share/argos-translate
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/languages"]
+      interval: 60s
+      timeout: 30s
+      start_period: 180s
+      retries: 8
+    restart: unless-stopped
+    logging: *default-logging
+    deploy:
+      resources:
+        limits: { memory: 3G, cpus: "2.0" }
+        reservations: { memory: 1G, cpus: "1.0" }
+
+  # ── Go API Server ────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: novel-api
+    ports:
+      - "${API_PORT:-8080}:8080"
+    environment:
+      - NOVEL_CONFIG_DIR=/app/config
+      - PG_HOST=postgres
+      - PG_PORT=5432
+      - PG_DATABASE=${PG_DATABASE:-novel_cms}
+      - PG_USER=${PG_USER:-novel_admin}
+      - PG_PASSWORD=${PG_PASSWORD:?PG_PASSWORD required}
+      - PG_SSLMODE=${PG_SSLMODE:-disable}
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-}@redis:6379/0
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - LIBRETRANSLATE_URL=http://libretranslate:5000
+      - RATE_LIMIT_ENABLED=true
+      - LOG_FORMAT=json
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    volumes:
+      - chapter_files:/data/chapter_file
+      - api_logs:/app/data/log
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+    restart: unless-stopped
+    logging: *default-logging
+    deploy:
+      resources:
+        limits: { memory: 512M, cpus: "1.0" }
+        reservations: { memory: 128M, cpus: "0.25" }
+
+volumes:
+  pg_data:
+  redis_data:
+  lt_models:
+  chapter_files:
+  api_logs:

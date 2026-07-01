@@ -1,0 +1,24 @@
+endpoint: "http://localhost:5000"
+api_key: ""
+source_lang: "zh"
+target_languages:
+  - "en"
+  - "ja"
+  - "ko"
+  - "fr"
+  - "de"
+  - "es"
+  - "pt"
+  - "ru"
+  - "ar"
+  - "th"
+  - "vi"
+  - "id"
+max_chars_per_request: 4000
+chunk_overlap: 100
+retry_attempts: 3
+rate_limit:
+  max_requests_per_minute: 50
+  cooldown_seconds: 120
+translate_word_list_path: "data/translate_words.txt"
+cache_ttl_days: 30

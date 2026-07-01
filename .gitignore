@@ -1,0 +1,38 @@
+# Environment & Secrets
+.env
+*.key
+*.pem
+
+# Docker
+docker-compose.override.yml
+
+# Build artifacts
+go_main
+*.exe
+*.test
+*.out
+
+# Data directories
+data/chapter_file/
+data/backup_pg/
+data/log/
+*.pid
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+
+# LibreTranslate models (large files)
+lt_models/

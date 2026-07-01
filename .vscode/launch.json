@@ -1,0 +1,138 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Go: Launch API Server",
+            "type": "go",
+            "request": "launch",
+            "mode": "debug",
+            "program": "${workspaceFolder}/cmd/go_main/main.go",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "NOVEL_CONFIG_DIR": "${workspaceFolder}/config"
+            },
+            "args": [],
+            "showLog": true,
+            "trace": "verbose"
+        },
+        {
+            "name": "Go: Attach to Running Server",
+            "type": "go",
+            "request": "attach",
+            "mode": "local",
+            "processId": "${command:pickProcess}"
+        },
+        {
+            "name": "Go: Debug Tests",
+            "type": "go",
+            "request": "launch",
+            "mode": "test",
+            "program": "${workspaceFolder}",
+            "args": [
+                "-test.v",
+                "-test.race",
+                "-test.count=1"
+            ]
+        },
+        {
+            "name": "Python: Spider Engine",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "spider_engine.main",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/service/python_spider_ai:${env:PYTHONPATH}"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            "name": "Python: AI Translation Worker",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "ai_translate.worker",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/service/python_spider_ai:${env:PYTHONPATH}"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            "name": "Python: Debug Tests",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": [
+                "${workspaceFolder}/service/python_spider_ai",
+                "-v",
+                "--tb=short",
+                "--timeout=60"
+            ],
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/service/python_spider_ai:${env:PYTHONPATH}"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            "name": "Python: Current File",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/service/python_spider_ai:${env:PYTHONPATH}"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            "name": "C/C++: Launch (lldb)",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/${fileBasenameNoExtension}",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "env": {},
+            "stopOnEntry": false
+        },
+        {
+            "name": "C/C++: Attach to Process",
+            "type": "lldb",
+            "request": "attach",
+            "program": "",
+            "pid": "${command:pickProcess}"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Novel CMS: Full Stack",
+            "configurations": [
+                "Go: Launch API Server",
+                "Python: Spider Engine",
+                "Python: AI Translation Worker"
+            ],
+            "presentation": {
+                "hidden": false,
+                "group": "novel-cms",
+                "order": 1
+            },
+            "stopAll": true
+        },
+        {
+            "name": "Novel CMS: Python Only",
+            "configurations": [
+                "Python: Spider Engine",
+                "Python: AI Translation Worker"
+            ],
+            "presentation": {
+                "hidden": false,
+                "group": "novel-cms",
+                "order": 2
+            },
+            "stopAll": true
+        }
+    ]
+}

@@ -1,0 +1,21 @@
+host: "localhost"
+port: 5432
+dbname: "novel_cms"
+user: "novel_admin"
+password: ""
+sslmode: "require"
+# Development override: set to "disable" for local dev without TLS
+# sslmode: "disable"
+pool:
+  max_connections: 50
+  min_connections: 5
+  max_idle_time: "30m"
+  max_lifetime: "1h"
+  health_check_period: "1m"
+backup:
+  enabled: true
+  pg_dump_path: "/usr/bin/pg_dump"
+  backup_dir: "/data/backup_pg/"
+  full_backup_cron: "0 3 * * *"
+  wal_archive_enabled: true
+  retention_days: 30

@@ -1,0 +1,64 @@
+server:
+  host: "0.0.0.0"
+  port: 8080
+  read_timeout: 30
+  write_timeout: 60
+  max_header_bytes: 1048576
+
+storage:
+  default_type: "db"
+  file_root_path: "/data/chapter_file/"
+  md5_check_enabled: true
+  auto_repair_enabled: true
+
+spider:
+  enabled: true
+  python_spider_url: "http://localhost:9001"
+  max_concurrent_tasks: 5
+  default_delay: 0.2
+  max_retries: 3
+  proxy_list: []
+
+ai_translate:
+  enabled: true
+  libretranslate_url: "http://localhost:5000"
+  api_key: ""
+  max_concurrent: 5
+  batch_size: 10
+  source_lang: "zh"
+  retry_attempts: 3
+
+cache:
+  redis_url: "redis://localhost:6379/0"
+  chapter_ttl: 300
+  translation_ttl: 2592000
+  site_config_ttl: 600
+
+security:
+  encrypt_key_path: "config/encrypt.key"
+  allowed_file_extensions:
+    - ".txt"
+    - ".jpg"
+    - ".png"
+    - ".webp"
+  max_upload_size_mb: 10
+
+# Database SSL mode (used by pg_connect.yaml fallback and env-based overrides)
+# Set to "require" for production, "disable" for local development.
+pg_sslmode: "require"
+
+rate_limit:
+  enabled: true
+  requests_per_second: 100
+  burst: 200
+  # Per-IP rate limit
+  per_ip:
+    enabled: false
+    requests_per_second: 10
+    burst: 20
+
+log:
+  level: "info"
+  format: "json"
+  output: "stdout"
+  file_path: "data/log/app.log"

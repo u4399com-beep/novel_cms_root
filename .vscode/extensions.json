@@ -1,0 +1,19 @@
+{
+    "recommendations": [
+        "golang.go",
+        "ms-python.python",
+        "ms-python.debugpy",
+        "ms-python.flake8",
+        "ms-vscode.cpptools",
+        "vadimcn.vscode-lldb",
+        "redhat.vscode-yaml",
+        "timonwong.shellcheck",
+        "ms-vscode.makefile-tools",
+        "editorconfig.editorconfig",
+        "eamodio.gitlens",
+        "streetsidesoftware.code-spell-checker",
+        "gruntfuggly.todo-tree",
+        "usernamehw.errorlens"
+    ],
+    "unwantedRecommendations": []
+}

@@ -1,0 +1,148 @@
+version: "3.8"
+
+# =========================================================================
+# Novel CMS — Production Simulation Stack
+# Services: Go API + PostgreSQL 16 + Redis 7 + LibreTranslate
+# =========================================================================
+
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-restart-policy: &default-restart
+  restart: unless-stopped
+
+services:
+  # ── PostgreSQL 16 ─────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: novel-pg
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: novel_cms
+      POSTGRES_USER: novel_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ../../db_sql/init_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ../../db_sql/rls_policy.sql:/docker-entrypoint-initdb.d/02_rls.sql:ro
+      - ../../db_sql/partition_sql/create_book_partitions.sql:/docker-entrypoint-initdb.d/03_partitions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U novel_admin -d novel_cms"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    <<: *default-restart
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+        reservations:
+          memory: 256M
+          cpus: "0.5"
+
+  # ── Redis 7 ───────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: novel-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    <<: *default-restart
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
+        reservations:
+          memory: 128M
+          cpus: "0.25"
+
+  # ── LibreTranslate (Local AI Translation) ─────────────────────
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    container_name: novel-libretranslate
+    ports:
+      - "5000:5000"
+    environment:
+      LT_LOAD_ONLY: "zh,en,ja,ko"
+      LT_UPDATE_MODELS: "true"
+      LT_REQUEST_LIMIT: 200
+      LT_CHAR_LIMIT: 5000
+      LT_WORKERS: 2
+      LT_THREADS: 4
+    volumes:
+      - lt_models:/home/libretranslate/.local/share/argos-translate
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/languages"]
+      interval: 60s
+      timeout: 30s
+      start_period: 120s
+      retries: 5
+    <<: *default-restart
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: "2.0"
+        reservations:
+          memory: 1G
+          cpus: "1.0"
+
+  # ── Go API Server ────────────────────────────────────────────
+  api:
+    build:
+      context: ../..
+      dockerfile: build/docker/Dockerfile
+    container_name: novel-api
+    ports:
+      - "8080:8080"
+    environment:
+      NOVEL_CONFIG_DIR: /app/config
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    volumes:
+      - ../../config:/app/config:ro
+      - chapter_files:/data/chapter_file
+      - api_logs:/app/data/log
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: on-failure:5
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+        reservations:
+          memory: 128M
+          cpus: "0.25"
+
+volumes:
+  pg_data:
+  redis_data:
+  lt_models:
+  chapter_files:
+  api_logs:

@@ -1,0 +1,38 @@
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# VSCode
+.vscode/
+
+# SQL (deployed separately)
+db_sql/
+
+# Docs
+docs/
+*.md
+!README.md
+
+# Build artifacts
+build/docker/deploy.sh
+build/shell/
+data/
+*.log
+*.pid
+
+# Python (not needed for Go binary)
+service/python_spider_ai/
+__pycache__/
+*.pyc
+*.pyo
+
+# Test fixtures
+testdata/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Config (mounted at runtime)
+config/

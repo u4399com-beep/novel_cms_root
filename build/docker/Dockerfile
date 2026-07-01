@@ -1,0 +1,28 @@
+# Novel CMS — Go API Server Production Image
+FROM golang:1.22-alpine AS builder
+
+RUN apk add --no-cache git ca-certificates
+WORKDIR /build
+
+COPY go.mod ./
+RUN go mod download
+
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /novel-cms ./cmd/go_main/
+
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates tzdata curl && \
+    adduser -D -u 1000 novel
+USER novel
+WORKDIR /app
+
+COPY --from=builder /novel-cms .
+COPY config/ ./config/
+COPY web_template/ ./web_template/
+COPY data/ ./data/
+
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
+
+ENTRYPOINT ["./novel-cms"]
